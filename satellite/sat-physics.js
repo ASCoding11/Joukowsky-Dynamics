@@ -1,6 +1,7 @@
 // Tideline SAR & mission physics: orbit, radar equation, ambiguities, ship detection, revisit, data, link, power,
 // thermal, attitude agility, drag, propellant and de-orbit. Everything is recomputed from the inputs and the CAD.
 import { $, clamp, rad, deg, db, undb, fmt, esc, lineChart, wireTips, checksTable } from './sat-util.js';
+import { satCircuits } from './sat-circuits.js';
 
 const C = 299792458, KB = 1.380649e-23, T0 = 290, RE = 6371e3, REQ = 6378137, MU = 3.986004418e14, J2 = 1.08263e-3, G0 = 9.80665, SIGMA_SB = 5.670374e-8;
 
@@ -260,6 +261,7 @@ export function renderPhysics(api) {
       { name: 'Solar maximum', c: 'var(--s2)', pts: dMax.pts }, { name: 'Solar minimum', c: 'var(--s3)', pts: dMin.pts }, { name: 'Your setting', c: 'var(--s1)', pts: P.life0.pts }] }));
   $('phys-charts').innerHTML = C1.join('');
   wireTips($('phys-charts'));
+  $('phys-circuits').innerHTML = satCircuits(P);
   $('phys-notes').innerHTML = `
     <div><h4>Why these choices</h4><ul>
       <li><b>X-band (9.65 GHz)</b> gives sub-metre resolution with a 4 m antenna and sees through cloud, rain, smoke and darkness. C-band would suit oil slicks over wide areas; L-band needs a far bigger antenna.</li>

@@ -1,0 +1,39 @@
+/* Circuit diagrams drawn by schematic.js (Joukowsky and Tideline workbenches). */
+.sch-wrap { overflow-x: auto; scrollbar-width: thin; border: 1px solid var(--line); background: #06111a; }
+.chart-card svg.sch { width: 100%; height: auto; display: block; overflow: hidden; }
+.sch .border { fill: none; stroke: #6be1ed14; }
+.sch path, .sch circle, .sch rect { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.sch .sy, .sch .sy path, .sch .sy circle, .sch .sy rect { stroke: var(--text); stroke-width: 1.5; }
+.sch .sy .thin, .sch .thin { stroke-width: 1; }
+.sch .fillsym { fill: var(--text); }
+.sch .open, .sch .sy .open { fill: #06111a; }
+.sch .sy .node { fill: #06111a; }
+.sch .bx { fill: #0b1d27; stroke: #6be1ed66; stroke-width: 1.2; }
+.sch .bx.hot { stroke: var(--accent); }
+.sch .bx.src { stroke: #e0675a99; }
+.sch .frame { stroke: #8faeb966; stroke-width: 1; stroke-dasharray: 5 4; }
+.sch .frame.solid { stroke-dasharray: none; fill: #06111a; }
+.sch .pw { stroke: #e0675a; stroke-width: 2; }
+.sch .ng { stroke: #7f9eaa; stroke-width: 2; }
+.sch .lv { stroke: #a98be6; stroke-width: 1.6; }
+.sch .sg { stroke: var(--accent); stroke-width: 1.2; }
+.sch .sd { stroke: var(--accent); stroke-width: 1.1; stroke-dasharray: 4 3; }
+.sch .ph { stroke: #d9a04e; stroke-width: 2; }
+.sch .dot { fill: var(--text); stroke: none; }
+.sch .dot.pw { fill: #e0675a; } .sch .dot.ng { fill: #7f9eaa; } .sch .dot.lv { fill: #a98be6; } .sch .dot.sg { fill: var(--accent); } .sch .dot.ph { fill: #d9a04e; }
+.sch .arrow { stroke: none; }
+.sch .arrow.sg { fill: var(--accent); } .sch .arrow.pw { fill: #e0675a; } .sch .arrow.ph { fill: #d9a04e; } .sch .arrow.lv { fill: #a98be6; }
+.chart-card svg.sch text { fill: var(--muted); font: 10px var(--font-mono); stroke: none; white-space: pre; }
+.chart-card svg.sch text.ttl { fill: var(--text); }
+.chart-card svg.sch text.pin { fill: #b9d3db; font-size: 9px; }
+.chart-card svg.sch text.num { fill: var(--accent-dim); font-size: 8px; }
+.chart-card svg.sch text.val { fill: var(--amber-hot); }
+.chart-card svg.sch text.net { fill: var(--accent); }
+.chart-card svg.sch text.grp { fill: var(--accent); font-size: 9px; letter-spacing: 1px; }
+.chart-card svg.sch text.red { fill: #ee8f84; }
+.sch-sheets { display: flex; flex-direction: column; gap: 18px; }
+.sch-sheets figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.sch-sheets figcaption { font-size: var(--text-xs); color: var(--muted); line-height: 1.5; }
+.sch-sheets figcaption b { color: var(--text); font-weight: 500; }
+.sch-sheets h5 { margin: 0; font: 500 11px var(--font-mono); letter-spacing: 1.2px; color: var(--accent); }
+.sch-card { grid-column: 1 / -1; }

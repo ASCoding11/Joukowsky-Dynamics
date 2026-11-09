@@ -2,6 +2,7 @@
 // The scan is simulated in the browser with the same processing as satellite/prototype/rail_sar.py: FFT range
 // compression, then back-projection position by position, so the image sharpens as the synthetic aperture grows.
 import { $, clamp, rad, db, undb, fmt, esc, checksTable } from './sat-util.js';
+import { railCircuit } from './sat-circuits.js';
 
 const C = 299792458, KB = 1.380649e-23;
 const PR_INPUTS = [
@@ -173,6 +174,7 @@ function render() {
       <div class="proto-table"><table class="bom-table"><thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th>Total</th></tr></thead><tbody>
       ${PRICES.map(([n, q, u]) => `<tr><td>${esc(n)}</td><td class="num">${q}</td><td class="num">$${fmt(u, u < 10 ? 2 : 0)}</td><td class="num">$${fmt(q * u, 0)}</td></tr>`).join('')}</tbody></table></div>
       <p>Printed parts: ${printed.map((p) => `<a href="${REPO}raw/main/cad/sat-proto/stl/${p.pn}.stl" target="_blank" rel="noopener">${esc(p.pn)} ${esc(p.name)}</a>`).join(' · ')}.</p></article>
+    ${railCircuit(PR.cfg)}
     <div class="flight-notes">
       <div><h4>Build it</h4><ol class="motor-steps">
         <li><b>Rail.</b> Cut the V-slot to 1.2 m, print the two end plates and legs, and bolt them on. Fit the NEMA 17 on its plate at one end and the idler at the other; run the GT2 belt to the gantry plate.</li>

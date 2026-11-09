@@ -15,6 +15,22 @@ To work on it locally, serve the repo (for example `python3 -m http.server`), op
 | **07 Proprotor & flight** | A live calculator built on NASA/TM-20240002116 *Fundamental Proprotor Design Considerations* (Blaesser, 2024). Hover is solved with blade-element momentum theory on the CADed blade (NACA 24xx lift and drag with stall, ducted momentum with the petals as a diffuser, collective trimmed to the weight), plus a battery model with cell internal resistance. A table of 15 physics checks (blade loading, stall, tip Mach, motor power and torque, thrust margin, cell current, voltage sag, endurance, CG, cruise tilt) marks each pass / marginal / fail. |
 | **08 Miniature prototype** | A buildable flying model at about 1 : 11.5 with four 90 mm ducted fans: a 3D viewer with an 11-step build sequence that adds and highlights parts, a pod-conversion slider, a configurator (fan, ESC, battery, servo, battery position) with 15 checks computed from the CAD mass and CG, a print / cut list with STL and STEP links, a priced parts list and a wiring diagram. |
 
+## Circuit diagrams
+
+`schematic.js` is a small drawing kit (resistor, capacitor, diode, fuse, contactor, battery, MOSFET, amplifier and
+box symbols on a 10-unit grid) that returns an inline SVG, styled by `schematic.css`. Both workbenches use it:
+
+* `advanced/circuits.js`: tab 08 gets three sheets for the miniature (power distribution, flight-controller
+  connections pin by pin, and the ESC power stage with the JDM-M40's delta winding); tab 07 gets the full-size car's
+  800 V one-line diagram (pyro-fuse, main and pre-charge contactors, isolation monitor, charging, four inverters,
+  DC-DC and the 14 V system).
+* `satellite/sat-circuits.js`: tab 03 gets Tideline's power system and one T/R module; tab 05 gets the rail-SAR
+  prototype's wiring with Raspberry Pi pin numbers.
+
+Values drawn in amber are read from the same models as each tab's checks, so they follow the sliders. Two things
+are assumptions rather than outputs of a model: the full-size pre-charge figures (600 µF per inverter, 40 Ω, set at
+the top of `hvCircuit`) and the prototype's GPIO assignment.
+
 ## Rev 08 CAD (`cad/`)
 
 * `cad/source/build_rev08.py` — the parametric CadQuery / OpenCascade source of **every part**

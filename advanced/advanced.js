@@ -8,6 +8,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { miniCircuits, hvCircuit } from './circuits.js';
 
 const REPO = 'https://github.com/ASCoding11/Joukowsky-Dynamics/blob/main/';
 const BASE = new URL('./', import.meta.url);
@@ -1036,6 +1037,7 @@ function renderFlight() {
   C.push(lineChart('Ideal propulsive efficiency vs disk area', 'Eq. 3, 45', `Froude efficiency at the cruise thrust (${fmt(T / 1000, 1)} kN) and ${fmt(F.vC, 0)} km/h. Adding area has diminishing returns; the fan-wheels give ${fmt(M.At, 2)} m².`,
     { x: [0, 30], y: [0, 1], xl: 'total disk area, m²', yl: 'η_p', vline: [M.At, 'Rev 08.1'], series: [{ name: 'η_p (ideal, upper bound)', c: 'var(--s1)', pts: areas.map((a) => [a, etaP(a)]) }] }));
   $('flight-charts').innerHTML = C.join('');
+  $('flight-circuits').innerHTML = hvCircuit(M, F, MASS.cells, MOTOR, INV_ETA);
   wireTips();
   const r = MASS.rotors, arms = ['FL', 'FR', 'RL', 'RR'].map((k) => [k, r[k].x - MASS.hover.cg.x, r[k].z - MASS.hover.cg.z]);
   const kq = M.hv ? M.hv.Q / (M.W / 4) : 0;   // reaction torque per unit thrust, m
@@ -1889,8 +1891,9 @@ function renderProto() {
       <div class="bom-summary"><span>Build <b>$${fmt(build, 0)}</b></span><span>Printed <b>$${fmt(groupSum('Printed'), 0)}</b></span><span>Purchased <b>$${fmt(groupSum('Purchased'), 0)}</b></span>${M.custom ? `<span>Fan motors <b>$${fmt(groupSum('Fan motors (JDM-M40)'), 0)}</b></span>` : ''}<span>Hardware <b>$${fmt(groupSum('Hardware'), 0)}</b></span><span>Radio, charger, bag <b>$${fmt(tools, 0)}</b></span></div>
       <div class="proto-table"><table class="bom-table"><thead><tr><th>Part</th><th>Item</th><th>Qty</th><th>Unit</th><th>Total</th></tr></thead><tbody>
         ${['Purchased', 'Fan motors (JDM-M40)', 'Printed', 'Hardware', 'If you don’t own them'].map((g) => `<tr class="grp"><td colspan="5">${esc(g.toUpperCase())}</td></tr>${table(grp(g))}`).join('')}</tbody></table></div></article>
-    <article class="chart-card"><span class="ref">battery packs in parallel · one PDB · four ESCs · servo BEC · ArduPilot flight controller</span><h4>Wiring diagram</h4>${wiringSvg(c, M)}
+    <article class="chart-card"><span class="ref">battery packs in parallel · one PDB · four ESCs · servo BEC · ArduPilot flight controller</span><h4>Wiring overview</h4>${wiringSvg(c, M)}
       <p>Motor outputs follow ArduPilot Quad X order: 1 front-right, 2 rear-left, 3 front-left, 4 rear-right. Servos take outputs 5–8 but their power comes from the BEC, because four servos holding against thrust can draw more than a flight controller’s 5 V rail can give. Leave a loop in each motor lead where it crosses the hinge.</p></article>
+    ${miniCircuits(c, M, MINI.data.meta.motor.design)}
     ${motorSection(c, M)}
     <div class="flight-notes">
       <div><h4>What the miniature proves</h4><ul>
