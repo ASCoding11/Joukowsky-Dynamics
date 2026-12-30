@@ -1,1 +1,40 @@
-*,*::before,*::after{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:var(--font-body);color:var(--text);background:var(--bg)}button,input,select{font:inherit}button,select{cursor:pointer}button{color:inherit}button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button:disabled{opacity:.4;cursor:not-allowed}svg{display:block}h1,h2,h3,p{margin:0}button{border:0}a{color:var(--accent)}[hidden]{display:none!important}.skip{position:absolute;top:-60px;left:16px;z-index:100;background:var(--bg);padding:12px}.skip:focus{top:12px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Shared tokens, reset and controls of the Joukowsky and Tideline workbenches. Surfaces are told apart by fill, not borders. */
+:root {
+  color-scheme: dark;
+  --bg: #0b0b0c; --surface: #151517; --surface-2: #1f1f22; --surface-3: #2b2b2f; --glass: rgba(23,23,26,.88);
+  --text: #f5f5f6; --muted: #a2a2aa; --line: #ffffff14; --line-2: #ffffff26;
+  --accent: #ff6b7d; --accent-fill: #b51e38; --accent-soft: #ff6b7d24; --accent-dim: #c9505f;
+  --amber: #edbd78;
+  --font-body: 'Archivo', system-ui, sans-serif;
+  --font-mono: var(--font-body);                       /* older rules ask for --font-mono; only real codes use --font-code */
+  --font-code: 'IBM Plex Mono', ui-monospace, monospace;
+  --text-xs: .78rem; --text-sm: .875rem; --text-base: 1rem; --text-lg: 1.25rem; --text-xl: clamp(1.5rem, 1.1rem + 1vw, 2.1rem);
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px;
+  --r-s: 10px; --r: 16px; --r-l: 20px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; font-family: var(--font-body); color: var(--text); background: var(--bg); }
+body { -webkit-font-smoothing: antialiased; line-height: 1.45; }
+button, input, select { font: inherit; }
+button, select { cursor: pointer; }
+button { color: inherit; border: 0; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+svg { display: block; }
+i { display: inline-block; font-style: normal; }
+h1, h2, h3, h4, p { margin: 0; }
+h1, h2, h3 { font-stretch: 114%; letter-spacing: -.01em; }
+[hidden] { display: none !important; }
+select, input[type=search], input[type=number], input[type=text] { background: var(--surface-2); color: var(--text); border: 1px solid transparent; border-radius: var(--r-s); min-height: 40px; padding: 0 12px; }
+select:hover, input[type=search]:hover, input[type=number]:hover { border-color: var(--line-2); }
+input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; width: 100%; height: 28px; margin: 0; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: var(--surface-3); }
+input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: var(--surface-3); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: #fff; border: 4px solid var(--accent-fill); box-shadow: 0 1px 6px #0008; }
+input[type=range]::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 4px solid var(--accent-fill); }
+.skip { position: absolute; top: -60px; left: 16px; z-index: 100; background: var(--surface-2); padding: 12px 16px; border-radius: 99px; }
+.skip:focus { top: 12px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (pointer: coarse) { button, select, summary, input[type=search], input[type=number] { min-height: 44px; } input[type=range] { height: 44px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
