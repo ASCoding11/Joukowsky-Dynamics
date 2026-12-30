@@ -51,7 +51,7 @@ function boot() {
           return out.buffer;
         })),
     ]).then(([d, b]) => { DATA = d; BUF = b; buildEngine(); buildModel(); computeMass(); initSequence(); initAdvanced(); initFlight(); })
-      .catch((e) => { for (const id of ['seq-loading', 'adv-loading']) { const el = $(id); if (el) el.textContent = 'CAD DATA FAILED TO LOAD: ' + e.message; } throw e; });
+      .catch((e) => { for (const id of ['seq-loading', 'adv-loading']) { const el = $(id); if (el) el.textContent = 'CAD data failed to load: ' + e.message; } throw e; });
   }
   return bootPromise;
 }
@@ -62,13 +62,13 @@ const views = {};
 function buildEngine() {
   renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.setClearColor(0x06121a, 1);
+  renderer.setClearColor(0x0f0f11, 1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.localClippingEnabled = true;
   scene = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(renderer);
   envTex = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.add(new THREE.HemisphereLight(0xcfe9ff, 0x0b1a22, 0.6));
+  scene.add(new THREE.HemisphereLight(0xcfe9ff, 0x141417, 0.6));
   const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(6, 10, 7); scene.add(sun);
   // holographic ground grid at the A1 ground plane
   groundMat = new THREE.ShaderMaterial({
@@ -343,7 +343,7 @@ function applyStyle(style) {
   discs.forEach((d) => d.material.color.set(style === 'cad' ? 0x8aa6b0 : 0x6be1ed));
   groundMat.uniforms.uAlpha.value = style === 'cad' ? .45 : 1;
   platform.visible = style !== 'cad';
-  renderer.setClearColor(style === 'cad' ? 0x0b1a23 : 0x050f16, 1);
+  renderer.setClearColor(style === 'cad' ? 0x17171a : 0x0f0f11, 1);
 }
 function setReveal(x) { for (const m of holoMats) m.uniforms.uReveal.value = x; }
 
@@ -428,37 +428,37 @@ function computeMass() {
 
 // ------------------------------------------------------------------ 05 SEQUENCE
 const STEPS = [
-  { t: 0, code: 'BOOT', title: 'System scan', sub: 'Rev 08 CAD loads as a hologram', hot: [], cam: [[8.5, 4.2, 8.5], [0, .5, 0]],
+  { t: 0, code: 'Boot', title: 'System scan', sub: 'Rev 08 CAD loads as a hologram', hot: [], cam: [[8.5, 4.2, 8.5], [0, .5, 0]],
     text: 'The scan front sweeps nose-ward and reveals 242 unique CADed parts in their exploded positions.' },
-  { t: 6, code: 'ASSEMBLE', title: 'Assembly', sub: 'Systems dock into the safety cell', hot: ['200', '300', '110'], cam: [[9.5, 5, 9.5], [0, .5, 0]],
+  { t: 6, code: 'Assemble', title: 'Assembly', sub: 'Systems dock into the safety cell', hot: ['200', '300', '110'], cam: [[9.5, 5, 9.5], [0, .5, 0]],
     text: 'Battery, legs, fan-wheel corners, cockpit, avionics, thermal, parachute bay and body panels lock onto the carbon tub.',
-    callouts: [['bmod_07', [0, .1, 0], 'ENERGY STORAGE', '19 modules · 5,472 × 21700 cells', -110, 70], ['mod_FL', [0, .5, .2], 'FAN-WHEEL MODULE ×4', 'tyre + duct + 7-blade proprotor', 120, -70],
-      ['body', [0, 1.3, 0], 'BODY-IN-WHITE', 'lofted from the A1 surfaces', -140, -60]] },
-  { t: 14, code: 'ROAD', title: 'Road mode', sub: '60 km/h · fan hardware stowed and locked', hot: [], cam: [[7.2, 1.4, 5.6], [0, .4, 0]],
+    callouts: [['bmod_07', [0, .1, 0], 'Energy storage', '19 modules · 5,472 × 21700 cells', -110, 70], ['mod_FL', [0, .5, .2], 'Fan-wheel module ×4', 'tyre + duct + 7-blade proprotor', 120, -70],
+      ['body', [0, 1.3, 0], 'Body-in-white', 'lofted from the A1 surfaces', -140, -60]] },
+  { t: 14, code: 'Road', title: 'Road mode', sub: '60 km/h · fan hardware stowed and locked', hot: [], cam: [[7.2, 1.4, 5.6], [0, .4, 0]],
     text: 'The airless tyre rolls on the duct rim. Blades sit feathered at 90° and the dog clutch couples them to the rim, so the motor drives the wheel. Petal covers are closed.',
-    callouts: [['mod_FL', [0, .2, .22], 'PETAL COVERS CLOSED', 'blade guard in road mode', 110, -80], ['rotor_FL', [0, 0, .05], 'BLADES FEATHERED 90°', 'act as wheel spokes', 130, 30]] },
-  { t: 20, code: 'PREPARE', title: 'Stop & prepare', sub: 'Landing legs carry the car off its tyres', hot: ['600'], cam: [[6.6, 1.6, 6.6], [0, .2, 0]],
+    callouts: [['mod_FL', [0, .2, .22], 'Petal covers closed', 'blade guard in road mode', 110, -80], ['rotor_FL', [0, 0, .05], 'Blades feathered 90°', 'act as wheel spokes', 130, 30]] },
+  { t: 20, code: 'Prepare', title: 'Stop & prepare', sub: 'Landing legs carry the car off its tyres', hot: ['600'], cam: [[6.6, 1.6, 6.6], [0, .2, 0]],
     text: 'Parking brake, self-test, then four telescoping legs deploy and lift the car 120 mm so each wheel can swing freely.',
-    callouts: [['leg2_FL', [0, 0, 0], 'LANDING LEGS ×4', 'ball-screw · oleo · down-lock + WOW', 120, 40]] },
-  { t: 27, code: 'UNLOCK', title: 'Unlock & open', sub: 'Clutch release · rim lock · petals open', hot: ['300', '320', '330', '360'], cam: [[4.6, 1.9, 4.9], [1.8, .7, 1.2]],
+    callouts: [['leg2_FL', [0, 0, 0], 'Landing legs ×4', 'ball-screw · oleo · down-lock + WOW', 120, 40]] },
+  { t: 27, code: 'Unlock', title: 'Unlock & open', sub: 'Clutch release · rim lock · petals open', hot: ['300', '320', '330', '360'], cam: [[4.6, 1.9, 4.9], [1.8, .7, 1.2]],
     text: 'The dog clutch releases the rotor from the rim. The brake caliper and two lock pins index the rim to the module. Iris petals open into an inlet collector and an exit diffuser, and collective drives from 90° to the hover setting.',
-    callouts: [['mod_FL', [0, .62, .2], 'IRIS PETALS 12 + 12', 'inlet collector / exit diffuser', 120, -70], ['mod_FL', [0, .6, -.19], 'RIM LOCK', 'caliper clamp + 2 pins', -150, 60],
-      ['rotor_FL', [0, 0, .1], 'COLLECTIVE 90° → 26°', 'electromechanical pitch actuator', 130, 40]] },
-  { t: 31, code: 'CONVERT', title: 'Wheel → proprotor', sub: 'Yokes swing each wheel 90° up and out', hot: ['340', '300'], cam: [[6.2, 3.6, 7.6], [0, 1, 0]],
+    callouts: [['mod_FL', [0, .62, .2], 'Iris petals 12 + 12', 'inlet collector / exit diffuser', 120, -70], ['mod_FL', [0, .6, -.19], 'Rim lock', 'caliper clamp + 2 pins', -150, 60],
+      ['rotor_FL', [0, 0, .1], 'Collective 90° → 26°', 'electromechanical pitch actuator', 130, 40]] },
+  { t: 31, code: 'Convert', title: 'Wheel → proprotor', sub: 'Yokes swing each wheel 90° up and out', hot: ['340', '300'], cam: [[6.2, 3.6, 7.6], [0, 1, 0]],
     text: 'A harmonic-drive rotary actuator on each hinge swings the module up and outboard. The fender cap rides on the yoke. Redundant RVDTs and locks must agree before arming.',
-    callouts: [['yoke_FL', [0, 0, 0], 'CONVERSION HINGE', '2.4 kN·m harmonic drive · dual RVDT', -150, -60], ['yoke_RL', [0, 0, 0], 'FENDER CAP', 'lifts away with the yoke', 120, -80]] },
-  { t: 37, code: 'SPIN-UP', title: 'Spin-up', sub: '4 × 320 kW axial-flux motors', hot: ['320', '330'], cam: [[5.2, 6.2, 6.4], [0, 1, 0]],
+    callouts: [['yoke_FL', [0, 0, 0], 'Conversion hinge', '2.4 kN·m harmonic drive · dual RVDT', -150, -60], ['yoke_RL', [0, 0, 0], 'Fender cap', 'lifts away with the yoke', 120, -80]] },
+  { t: 37, code: 'Spin-up', title: 'Spin-up', sub: '4 × 320 kW axial-flux motors', hot: ['320', '330'], cam: [[5.2, 6.2, 6.4], [0, 1, 0]],
     text: 'Rotors spin up to hover RPM. Diagonal pairs counter-rotate for yaw balance; the stators remove swirl.',
-    callouts: [['mod_FR', [0, 0, .3], 'CCW / CW DIAGONAL PAIRS', 'yaw from differential torque', -150, -70], ['mod_RL', [0, 0, .3], 'DUCTED PROPROTOR', 'R 585 mm · σ 0.36 · B 7', 130, -60]] },
-  { t: 41, code: 'LIFT-OFF', title: 'Lift-off & hover', sub: 'Legs retract after weight-off', hot: ['330'], cam: [[8.4, 3.2, 8.4], [0, 2.4, 0]],
+    callouts: [['mod_FR', [0, 0, .3], 'CCW / CW diagonal pairs', 'yaw from differential torque', -150, -70], ['mod_RL', [0, 0, .3], 'Ducted proprotor', 'R 585 mm · σ 0.36 · B 7', 130, -60]] },
+  { t: 41, code: 'Lift-off', title: 'Lift-off & hover', sub: 'Legs retract after weight-off', hot: ['330'], cam: [[8.4, 3.2, 8.4], [0, 2.4, 0]],
     text: 'Thrust balances weight, the car climbs and the legs retract once weight-on-wheels clears.',
-    callouts: [['mod_FL', [0, 0, 0], 'HOVER', 'disk loading ≈ 107 lb/ft²', 130, -60]] },
-  { t: 47, code: 'TRANSITION', title: 'Partial conversion', sub: 'Modules tilt 25° forward', hot: ['340'], cam: [[-6.5, 4.2, 8.6], [0, 3.6, 0]],
+    callouts: [['mod_FL', [0, 0, 0], 'Hover', 'disk loading ≈ 107 lb/ft²', 130, -60]] },
+  { t: 47, code: 'Transition', title: 'Partial conversion', sub: 'Modules tilt 25° forward', hot: ['340'], cam: [[-6.5, 4.2, 8.6], [0, 3.6, 0]],
     text: 'Gimbals tilt each rotor axis forward. Thrust vectors carry weight and drag; the body adds a little lift.',
-    callouts: [['tilt_FL', [0, 0, 0], 'CRUISE TILT GIMBAL', '0–30° forward', 130, -60]] },
-  { t: 53, code: 'CRUISE', title: 'Cruise', sub: '160 km/h', hot: [], cam: [[9, 5, 6], [0, 4, 0]],
+    callouts: [['tilt_FL', [0, 0, 0], 'Cruise tilt gimbal', '0–30° forward', 130, -60]] },
+  { t: 53, code: 'Cruise', title: 'Cruise', sub: '160 km/h', hot: [], cam: [[9, 5, 6], [0, 4, 0]],
     text: 'Edgewise-dominant cruise at μ ≈ 0.19, well inside the memo’s practical limit (μ < 0.7). See tab 07 for power and endurance.',
-    callouts: [['mod_RR', [0, 0, 0], 'EDGEWISE μ ≈ 0.19', 'NASA TM Eq. 7', -150, -60]] },
+    callouts: [['mod_RR', [0, 0, 0], 'Edgewise μ ≈ 0.19', 'NASA TM eq. 7', -150, -60]] },
 ];
 const T_END = 60;
 const seq = { t: 0, playing: false, dir: 1, speed: 1, style: 'holo', bloom: false, autoCam: true, step: -1, table: null };
@@ -555,13 +555,13 @@ function setSeqTime(t, force) {
 function telemetry(st) {
   const P = flightModel(FLIGHT);
   const road = seq.table.v(seq.t), air = seq.table.vf(seq.t);
-  const mode = seq.t < 14 ? 'ASSEMBLY' : seq.t < 20 ? 'ROAD' : seq.t < 31 ? 'PREPARE / CONFIGURE' : seq.t < 41 ? 'READY' : 'FLIGHT';
+  const mode = seq.t < 14 ? 'Assembly' : seq.t < 20 ? 'Road' : seq.t < 31 ? 'Prepare / Configure' : seq.t < 41 ? 'Ready' : 'Flight';
   const rpm = st.rotorLocked ? Math.abs(road) / DATA.meta.tire_R * 60 / (2 * Math.PI) : P.rpmHover * clamp(st.spin / 2.6);
   const alt = Math.max(0, st.lift - 0.12 * st.legs - (st.lift > .13 ? .12 : st.lift));
   const pw = seq.t < 37 ? road * 0.6 : P.hoverkW * clamp(st.spin / 2.6) * (seq.t > 47 ? 1 - .18 * ramp(seq.t, 47, 53) : 1);
-  const items = [['MODE', mode, 'hot'], ['GROUND / AIR SPEED', `${fmt((road + air) * 3.6, 0)} km/h`], ['ALTITUDE AGL', `${fmt(alt, 2)} m`], ['ROTOR SPEED', `${fmt(rpm, 0)} rpm`],
-    ['CONVERSION YOKE', `${fmt(st.yoke * 90, 0)}°`], ['CRUISE TILT', `${fmt(st.tilt, 1)}°`], ['COLLECTIVE θ.75', `${fmt(st.pitch, 1)}°`], ['PETALS', `${fmt(st.petals * 100, 0)} %`],
-    ['ELECTRICAL POWER', `${fmt(pw, 0)} kW`], ['LEGS', st.legs > .98 ? 'DOWN & LOCKED' : st.legs < .02 ? 'STOWED' : 'IN TRANSIT']];
+  const items = [['Mode', mode, 'hot'], ['Ground / Air speed', `${fmt((road + air) * 3.6, 0)} km/h`], ['Altitude AGL', `${fmt(alt, 2)} m`], ['Rotor speed', `${fmt(rpm, 0)} rpm`],
+    ['Conversion yoke', `${fmt(st.yoke * 90, 0)}°`], ['Cruise tilt', `${fmt(st.tilt, 1)}°`], ['Collective θ.75', `${fmt(st.pitch, 1)}°`], ['Petals', `${fmt(st.petals * 100, 0)} %`],
+    ['Electrical power', `${fmt(pw, 0)} kW`], ['Legs', st.legs > .98 ? 'Down & locked' : st.legs < .02 ? 'Stowed' : 'In transit']];
   $('seq-telemetry').innerHTML = items.map(([k, v, c]) => `<div><small>${k}</small><b class="${c || ''}">${v}</b></div>`).join('');
 }
 let calloutEls = [];
@@ -608,7 +608,7 @@ function applyAdvState() {
 function initAdvanced() {
   const v = makeView('advanced', 'adv-viewport', [7.5, 3.6, 7.5], [0, .5, 0]);
   $('adv-loading').hidden = true;
-  $('adv-count').textContent = `${DATA.parts.length} PARTS · ${DATA.instances.length.toLocaleString()} PLACED`;
+  $('adv-count').textContent = `${DATA.parts.length} parts · ${DATA.instances.length.toLocaleString()} placed`;
   buildTree();
   $('adv-search').addEventListener('input', () => { buildTree(); if (adv.view === 'bom') renderBom(); });
   $('adv-filter').addEventListener('change', () => { buildTree(); if (adv.view === 'bom') renderBom(); });
@@ -714,23 +714,23 @@ function refreshIsolation() {
 function renderSheet(pi) {
   const p = DATA.parts[pi], m = DATA.materials[p.material];
   const crit = p.criticality ? `<span class="chip ${p.criticality === 'Safety' ? 'safe' : 'crit'}">${esc(p.criticality.toUpperCase())}</span>` : '';
-  const spec = Object.entries(p.spec || {}).map(([k, v]) => `<dt>${esc(k.replace(/_/g, ' ').toUpperCase())}</dt><dd>${esc(v)}</dd>`).join('');
+  const spec = Object.entries(p.spec || {}).map(([k, v]) => `<dt>${esc(k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()))}</dt><dd>${esc(v)}</dd>`).join('');
   const insts = DATA.instances.filter((s) => s[0] === pi).length;
   const where = [...new Set(DATA.instances.filter((s) => s[0] === pi).map((s) => DATA.nodes[s[1]].name))].slice(0, 6);
   $('adv-sheet').innerHTML = `
     <div><span class="sheet-pn">${p.pn}</span><h3>${esc(p.name)}</h3>
-      <div class="chips"><span class="chip">${esc(p.system)}</span><span class="chip">${esc(p.assy)}</span><span class="chip ${p.supplier === 'buy' ? 'buy' : ''}">${p.supplier === 'buy' ? 'BUY' : 'MAKE'}</span>${crit}${p.handed ? '<span class="chip">LH / RH</span>' : ''}</div></div>
+      <div class="chips"><span class="chip">${esc(p.system)}</span><span class="chip">${esc(p.assy)}</span><span class="chip ${p.supplier === 'buy' ? 'buy' : ''}">${p.supplier === 'buy' ? 'Buy' : 'Make'}</span>${crit}${p.handed ? '<span class="chip">LH / RH</span>' : ''}</div></div>
     <div class="drawing" id="sheet-drawing">${drawing(pi)}</div>
     <p>${esc(p.fn || p.desc || '')}</p>
     <dl class="kv">
-      <dt>QUANTITY</dt><dd>${p.qty} per vehicle (${insts} placements)</dd>
-      <dt>MATERIAL</dt><dd>${esc(m.name)}</dd>
-      <dt>PROCESS</dt><dd>${esc(p.process || '—')}</dd>
-      <dt>ENVELOPE</dt><dd>${p.dims_mm.map((d) => fmt(d, 1)).join(' × ')} mm</dd>
-      <dt>UNIT MASS</dt><dd>${fmt(p.mass_kg, p.mass_kg < 1 ? 3 : 2)} kg · total ${fmt(p.mass_kg * p.qty, 2)} kg</dd>
-      <dt>VOLUME / AREA</dt><dd>${fmt(p.volume_cm3, 1)} cm³ · ${fmt(p.area_cm2, 0)} cm²</dd>
-      <dt>CAD BASIS</dt><dd>${esc(p.basis)} · ${p.faces} B-rep faces · ${p.mesh.ni / 3} display triangles</dd>
-      <dt>LOCATION</dt><dd>${where.map(esc).join(', ')}${where.length >= 6 ? '…' : ''}</dd>
+      <dt>Quantity</dt><dd>${p.qty} per vehicle (${insts} placements)</dd>
+      <dt>Material</dt><dd>${esc(m.name)}</dd>
+      <dt>Process</dt><dd>${esc(p.process || '—')}</dd>
+      <dt>Envelope</dt><dd>${p.dims_mm.map((d) => fmt(d, 1)).join(' × ')} mm</dd>
+      <dt>Unit mass</dt><dd>${fmt(p.mass_kg, p.mass_kg < 1 ? 3 : 2)} kg · total ${fmt(p.mass_kg * p.qty, 2)} kg</dd>
+      <dt>Volume / Area</dt><dd>${fmt(p.volume_cm3, 1)} cm³ · ${fmt(p.area_cm2, 0)} cm²</dd>
+      <dt>CAD basis</dt><dd>${esc(p.basis)} · ${p.faces} B-rep faces · ${p.mesh.ni / 3} display triangles</dd>
+      <dt>Location</dt><dd>${where.map(esc).join(', ')}${where.length >= 6 ? '…' : ''}</dd>
       ${spec}
     </dl>
     ${p.desc && p.fn ? `<p>${esc(p.desc)}</p>` : ''}
@@ -751,7 +751,7 @@ function drawing(pi) {
   const P = PARTS[pi], pos = P.edges.attributes.position.array, bb = P.geo.boundingBox;
   const sz = bb.getSize(new THREE.Vector3());
   const W = 320, Hh = 230, pad = 16;
-  const views3 = [['SIDE', 0, 1, sz.x, sz.y], ['TOP', 0, 2, sz.x, sz.z], ['END', 2, 1, sz.z, sz.y]];
+  const views3 = [['Side', 0, 1, sz.x, sz.y], ['Top', 0, 2, sz.x, sz.z], ['End', 2, 1, sz.z, sz.y]];
   const cells = [[pad, pad, 190, 110], [pad, 134, 190, 80], [222, pad, 84, 110]];
   const nseg = pos.length / 6, stride = Math.max(1, Math.ceil(nseg / 5000));
   let out = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Orthographic drawing">`;
@@ -782,7 +782,7 @@ function setAdvView(vw) {
 }
 function renderBom() {
   const q = $('adv-search').value.trim().toLowerCase(), f = $('adv-filter').value;
-  const cols = [['pn', 'PART NO.'], ['name', 'NAME'], ['system', 'SYSTEM'], ['qty', 'QTY'], ['mat', 'MATERIAL'], ['supplier', 'MAKE / BUY'], ['mass_kg', 'UNIT kg'], ['tot', 'TOTAL kg'], ['env', 'ENVELOPE mm']];
+  const cols = [['pn', 'Part no.'], ['name', 'Name'], ['system', 'System'], ['qty', 'Qty'], ['mat', 'Material'], ['supplier', 'Make / Buy'], ['mass_kg', 'Unit kg'], ['tot', 'Total kg'], ['env', 'Envelope mm']];
   let rows = DATA.parts.map((p, i) => ({ i, p, pn: p.pn, name: p.name, system: p.system, qty: p.qty, mat: DATA.materials[p.material].name, supplier: p.supplier, mass_kg: p.mass_kg, tot: p.mass_kg * p.qty, env: p.dims_mm[0] * p.dims_mm[1] * p.dims_mm[2] }))
     .filter((r) => partMatches(r.p, q, f));
   const [k, dir] = adv.sort;
@@ -800,7 +800,7 @@ function renderMass() {
   const r = MASS.rotors, xf = (r.FL.x + r.FR.x) / 2, xr = (r.RL.x + r.RR.x) / 2;
   const split = flightModel(FLIGHT);
   $('adv-mass').innerHTML = `<div class="mass-grid"><div>
-      <span class="eyebrow">MASS ROLL-UP FROM ${DATA.parts.length} CAD PARTS</span><h3 style="font-weight:500;margin:6px 0 12px">Empty ${fmt(MASS.empty, 0)} kg · gross ${fmt(MASS.road.m, 0)} kg with two occupants</h3>
+      <span class="eyebrow">Mass roll-up from ${DATA.parts.length} CAD parts</span><h3 style="font-weight:500;margin:6px 0 12px">Empty ${fmt(MASS.empty, 0)} kg · gross ${fmt(MASS.road.m, 0)} kg with two occupants</h3>
       <div class="mass-bars">${bys.map(([s, m]) => `<div class="mass-row"><span>${esc(s)}</span><span class="bar"><i style="width:${(m / max * 100).toFixed(1)}%"></i></span><b>${fmt(m, 1)} kg</b></div>`).join('')}</div></div>
     <div class="flight-notes" style="grid-template-columns:1fr">
       <div><h4>Centre of gravity</h4><p>Road: x ${fmt(MASS.road.cg.x * 1000, 0)} mm, y ${fmt(MASS.road.cg.y * 1000, 0)} mm, z ${fmt(MASS.road.cg.z * 1000, 0)} mm.<br>Hover (modules converted): x ${fmt(MASS.hover.cg.x * 1000, 0)} mm, y ${fmt(MASS.hover.cg.y * 1000, 0)} mm.</p></div>
@@ -830,7 +830,7 @@ function initFlight() {
   FLIGHT = { mass: Math.round(MASS.road.m / 10) * 10, battery: Math.round(MASS.cells * CELL.Wh / 100) / 10, usable: .9, reserve: .2,
     R: pp.R, B: pp.B, sigma: pp.sigma, r0: pp.r0_R, rm: pp.r_m, c2: pp.c2, muD: pp.mu_design, etaD: pp.eta_duct ?? .8, sigd: pp.sigma_d ?? 1.15,
     tip: pp.tip_speed_hover, vC: pp.v_cruise * 3.6, rpmC: pp.cruise_rpm_ratio, thC: 6, cda: 1.6, clS: 1.8, tiltMax: 30, crMin: .05, ctMin: 0 };
-  $('flight-inputs').innerHTML = INPUTS.map(([g, list]) => `<h4>${g.toUpperCase()}</h4>` + list.map(([k, l, u, a, b, s]) =>
+  $('flight-inputs').innerHTML = INPUTS.map(([g, list]) => `<h4>${g}</h4>` + list.map(([k, l, u, a, b, s]) =>
     `<label class="fin" for="fin-${k}">${l}<output id="fout-${k}"></output><input id="fin-${k}" type="range" min="${a}" max="${b}" step="${s}" value="${FLIGHT[k]}" data-k="${k}" data-u="${u}"></label>`).join('')).join('') +
     `<button class="tl-btn" id="fin-reset">Reset to CADed design</button>`;
   $('flight-inputs').querySelectorAll('input').forEach((i) => i.addEventListener('input', () => { FLIGHT[i.dataset.k] = +i.value; renderFlight(); }));
@@ -984,16 +984,16 @@ function renderFlight() {
   const nBad = checks.filter((c) => c[3] === 'bad').length, nMid = checks.filter((c) => c[3] === 'mid').length;
   const st = (v, okMax, midMax) => (v <= okMax ? 'ok' : v <= midMax ? 'mid' : 'bad');
   const kpis = [
-    ['PHYSICS CHECKS', `${checks.length - nBad - nMid} / ${checks.length} pass`, `${nMid} marginal · ${nBad} failing`, nBad ? 'bad' : nMid ? 'mid' : 'ok'],
-    ['DISK LOADING', `${fmt(M.dl / 47.88, 0)} lb/ft²`, `${fmt(M.dl, 0)} Pa · Eq. 2`, st(M.dl / 47.88, 60, 120)],
-    ['HOVER POWER (BEMT)', `${fmt(M.hoverkW, 0)} kW`, `${fmt(M.hoverShaftKW, 0)} kW shaft · FoM ${fmt(M.fom, 3)}`, st(M.perMotorKW, MOTOR.contKW, MOTOR.peakKW)],
-    ['HOVER COLLECTIVE', M.hv ? `${fmt(M.hv.th, 1)}°` : '—', `${fmt(M.rpmHover, 0)} rpm · M${fmt(M.Mtip, 2)}`, M.hv ? 'ok' : 'bad'],
-    ['THRUST MARGIN', `${fmt(M.margin, 2)} ×`, 'peak power, heaviest rotor', st(-M.margin, -1.25, -1.1)],
-    ['HOVER ENDURANCE', `${fmt(M.hoverMin, 1)} min`, `${fmt(M.E, 0)} kWh after reserve`, M.hoverMin >= 4 ? 'ok' : M.hoverMin >= 2 ? 'mid' : 'bad'],
-    ['CRUISE POWER / RANGE', `${fmt(M.cr.P, 0)} kW · ${fmt(M.rangeKm, 0)} km`, `${fmt(M.cruiseMin, 1)} min at ${fmt(F.vC, 0)} km/h`, M.rangeKm >= 40 ? 'ok' : M.rangeKm >= 15 ? 'mid' : 'bad'],
-    ['CELL CURRENT (HOVER)', M.bH.ok ? `${fmt(M.bH.Icell, 0)} A` : '—', `${fmt(M.bH.C, 1)}C · limit ${CELL.Acont} A`, M.bH.ok ? st(M.bH.Icell, CELL.Acont, CELL.Apeak) : 'bad'],
-    ['CRUISE μ (EDGEWISE)', fmt(M.cr.mu, 3), 'Eq. 7 · practical μ < 0.7', st(M.cr.mu, .5, .7)],
-    ['ROOT / TIP CHORD', `${fmt(M.roots[0] * F.R * 1000, 0)} / ${fmt(M.roots[1] * F.R * 1000, 0)} mm`, 'Eq. 23, 28', M.roots[0] >= F.crMin && M.roots[1] >= F.ctMin ? 'ok' : 'bad'],
+    ['Physics checks', `${checks.length - nBad - nMid} / ${checks.length} pass`, `${nMid} marginal · ${nBad} failing`, nBad ? 'bad' : nMid ? 'mid' : 'ok'],
+    ['Disk loading', `${fmt(M.dl / 47.88, 0)} lb/ft²`, `${fmt(M.dl, 0)} Pa · Eq. 2`, st(M.dl / 47.88, 60, 120)],
+    ['Hover power (BEMT)', `${fmt(M.hoverkW, 0)} kW`, `${fmt(M.hoverShaftKW, 0)} kW shaft · FoM ${fmt(M.fom, 3)}`, st(M.perMotorKW, MOTOR.contKW, MOTOR.peakKW)],
+    ['Hover collective', M.hv ? `${fmt(M.hv.th, 1)}°` : '—', `${fmt(M.rpmHover, 0)} rpm · M${fmt(M.Mtip, 2)}`, M.hv ? 'ok' : 'bad'],
+    ['Thrust margin', `${fmt(M.margin, 2)} ×`, 'peak power, heaviest rotor', st(-M.margin, -1.25, -1.1)],
+    ['Hover endurance', `${fmt(M.hoverMin, 1)} min`, `${fmt(M.E, 0)} kWh after reserve`, M.hoverMin >= 4 ? 'ok' : M.hoverMin >= 2 ? 'mid' : 'bad'],
+    ['Cruise power / Range', `${fmt(M.cr.P, 0)} kW · ${fmt(M.rangeKm, 0)} km`, `${fmt(M.cruiseMin, 1)} min at ${fmt(F.vC, 0)} km/h`, M.rangeKm >= 40 ? 'ok' : M.rangeKm >= 15 ? 'mid' : 'bad'],
+    ['Cell current (hover)', M.bH.ok ? `${fmt(M.bH.Icell, 0)} A` : '—', `${fmt(M.bH.C, 1)}C · limit ${CELL.Acont} A`, M.bH.ok ? st(M.bH.Icell, CELL.Acont, CELL.Apeak) : 'bad'],
+    ['Cruise μ (edgewise)', fmt(M.cr.mu, 3), 'Eq. 7 · practical μ < 0.7', st(M.cr.mu, .5, .7)],
+    ['Root / Tip chord', `${fmt(M.roots[0] * F.R * 1000, 0)} / ${fmt(M.roots[1] * F.R * 1000, 0)} mm`, 'Eq. 23, 28', M.roots[0] >= F.crMin && M.roots[1] >= F.ctMin ? 'ok' : 'bad'],
   ];
   $('flight-kpis').innerHTML = kpis.map(([k, v, s, c]) => `<div class="kpi ${c}"><small>${k}</small><b>${v}</b><span>${s}</span></div>`).join('') +
     `<div class="checks"><table class="checks-table"><thead><tr><th>Check</th><th>Value</th><th>Limit</th><th>Status</th><th>Why it matters</th></tr></thead><tbody>${checks.map(([n, v, l, s, w]) =>
@@ -1368,7 +1368,7 @@ function regionBrief(id, view) {
       convert: `The harmonic-drive actuator is swinging the module about the hinge above the tyre: ${fmt(st.yoke * 90, 0)}° of 90°. The fender cap rides on the yoke; two RVDTs must agree before the next step.`,
       spinup: `The motor accelerates the 7-blade rotor towards ${fmt(M.rpmHover, 0)} rpm. The seven stator vanes straighten the swirl. ${front === (id[1] === 'L') ? 'This diagonal pair spins counter-clockwise.' : 'This diagonal pair spins clockwise.'}`,
       hover: `Carrying ${fmt(share * 100, 1)} % of the vehicle weight: ${fmt(T / 1000, 1)} kN, of which the duct provides about ${fmt(M.ductShare * 100, 0)} %. Disk loading ${fmt(M.dl / 47.88, 0)} lb/ft².`,
-      cruise: `The gimbal tilts the rotor axis ${fmt(st.tilt, 1)}° forward. Edgewise advance ratio μ ≈ ${fmt(M.cr.mu, 2)} (NASA TM Eq. 7), collective ${fmt(st.pitch, 1)}°.`,
+      cruise: `The gimbal tilts the rotor axis ${fmt(st.tilt, 1)}° forward. Edgewise advance ratio μ ≈ ${fmt(M.cr.mu, 2)} (NASA TM eq. 7), collective ${fmt(st.pitch, 1)}°.`,
     };
     now = txt[ph];
     figs = [['Rotor speed', `${fmt(rpm, 0)} rpm`], ['Motor power', `${fmt(per, 0)} kW`], ['Thrust', flying ? `${fmt(T / 1000, 2)} kN` : '0 kN'], ['Conversion yoke', `${fmt(st.yoke * 90, 0)}°`],
@@ -1391,8 +1391,8 @@ function regionBrief(id, view) {
   } else if (id === 'cockpit') {
     now = flying ? 'The sidestick commands pitch and roll rates and the thrust lever commands climb. The steering yoke is locked centred; the HUD shows flight symbology. The parachute handle is armed overhead.'
       : ph === 'road' ? 'Steer-by-wire yoke and pedals are active. The sidestick and thrust lever are inhibited. The mode selector reads ROAD.'
-      : 'The driver has selected PREPARE / CONFIGURE on the guarded mode selector. Each step needs confirmation; harnesses must be latched.';
-    figs = [['Occupants', '2 × 90 kg'], ['Mode selector', flying ? 'FLY' : ph === 'road' ? 'ROAD' : 'CONFIGURE'], ['Primary display', 'Pillar-to-pillar OLED'], ['Restraints', '5-point harness + 4 airbags'], ['Parachute handle', flying ? 'ARMED' : 'SAFE']];
+      : 'The driver has selected Prepare / Configure on the guarded mode selector. Each step needs confirmation; harnesses must be latched.';
+    figs = [['Occupants', '2 × 90 kg'], ['Mode selector', flying ? 'Fly' : ph === 'road' ? 'Road' : 'Configure'], ['Primary display', 'Pillar-to-pillar OLED'], ['Restraints', '5-point harness + 4 airbags'], ['Parachute handle', flying ? 'Armed' : 'Safe']];
   } else if (id === 'avionics') {
     now = flying ? 'Three dissimilar flight computers run the control laws and allocate thrust to the four rotors at high rate. The independent monitor can inhibit an unsafe command. Radar altimeters and LiDAR watch the ground.'
       : 'The flight computers supervise conversion: every actuator move needs agreement between redundant position sensors and lock switches. On the road the VCU runs traction and stability control.';
@@ -1423,7 +1423,7 @@ function initRegionUI(view) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'hud-leaders region-leaders'); host.appendChild(svg);
   const layer = document.createElement('div'); layer.className = 'hud-callouts'; host.appendChild(layer);
   const chips = document.createElement('div'); chips.className = 'region-chips';
-  chips.innerHTML = '<span>EXPLORE A REGION</span>' + REGIONS.map((r) => `<button data-region="${r.id}">${esc(r.name)}</button>`).join('');
+  chips.innerHTML = '<span>Explore a region</span>' + REGIONS.map((r) => `<button data-region="${r.id}">${esc(r.name)}</button>`).join('');
   host.appendChild(chips);
   const back = document.createElement('button'); back.className = 'region-back'; back.textContent = '← Back to full vehicle'; back.hidden = true; host.appendChild(back);
   // tab 06 shows the briefing in the datasheet column; tab 05 overlays it at the right edge and shifts the model left
@@ -1475,7 +1475,7 @@ function renderBrief(full) {
     for (const r of FOCUS.recs) { const p = PARTS[r.pi].def; const g = groups.get(p.assy) || []; if (!g.includes(r.pi)) g.push(r.pi); groups.set(p.assy, g); }
     const mass = FOCUS.recs.reduce((a, r) => a + PARTS[r.pi].def.mass_kg * r.mtx.length, 0);
     const pieces = FOCUS.recs.reduce((a, r) => a + r.mtx.length, 0);
-    ui.brief.innerHTML = `<span class="eyebrow">REGION · ${esc(R.id.toUpperCase())}</span><h3>${esc(R.long)}</h3>
+    ui.brief.innerHTML = `<span class="eyebrow">Region · ${esc(R.id)}</span><h3>${esc(R.long)}</h3>
       <div class="rb-phase"></div><p class="rb-now"></p><dl class="kv rb-figs"></dl>
       <div class="rb-sum">${groups.size} sub-assemblies · ${[...groups.values()].flat().length} unique parts · ${pieces.toLocaleString()} pieces · ${fmt(mass, 1)} kg</div>
       <div class="rb-groups">${[...groups.entries()].sort().map(([a, list]) => `<details><summary>${esc(a)} <em>${list.length}</em></summary>${list.map((pi) => `<button data-pi="${pi}"><b>${PARTS[pi].def.pn}</b> ${esc(PARTS[pi].def.name)}</button>`).join('')}</details>`).join('')}</div>
@@ -1487,7 +1487,7 @@ function renderBrief(full) {
   }
   ui.brief.querySelector('.rb-phase').textContent = `NOW · ${B.PH.toUpperCase()}`;
   ui.brief.querySelector('.rb-now').textContent = B.now;
-  ui.brief.querySelector('.rb-figs').innerHTML = B.figs.map(([k, v]) => `<dt>${esc(k.toUpperCase())}</dt><dd>${esc(v)}</dd>`).join('');
+  ui.brief.querySelector('.rb-figs').innerHTML = B.figs.map(([k, v]) => `<dt>${esc(k.replace(/^./, (c) => c.toUpperCase()))}</dt><dd>${esc(v)}</dd>`).join('');
 }
 
 // ------------------------------------------------------------------ 08 miniature prototype
@@ -1532,7 +1532,7 @@ function bootMini() {
     const json = (r) => (r.ok ? r.json() : Promise.reject(new Error('mini parts ' + r.status)));
     miniPromise = Promise.all([fetch(new URL('data/mini/parts.json', BASE)).then(json), fetchPack('data/mini/meshes')])
       .then(([d, b]) => { MINI.data = d; MINI.buf = b; buildMini(); measureMini(); initProto(); $('proto-loading').remove(); })
-      .catch((e) => { const el = $('proto-loading'); if (el) el.textContent = 'PROTOTYPE CAD FAILED TO LOAD: ' + e.message; throw e; });
+      .catch((e) => { const el = $('proto-loading'); if (el) el.textContent = 'Prototype CAD failed to load: ' + e.message; throw e; });
   }
   return miniPromise;
 }
@@ -1546,9 +1546,9 @@ const MINI_EXPLODE = {
 };
 function buildMini() {
   const D = MINI.data, sc = MINI.scene = new THREE.Scene();
-  sc.add(new THREE.HemisphereLight(0xcfe9ff, 0x0b1a22, 0.7));
+  sc.add(new THREE.HemisphereLight(0xcfe9ff, 0x141417, 0.7));
   const sun = new THREE.DirectionalLight(0xffffff, 1.7); sun.position.set(.6, 1.2, .8); sc.add(sun);
-  const grid = new THREE.GridHelper(2.4, 48, 0x2f7f8d, 0x14353f); grid.material.transparent = true; grid.material.opacity = .55; sc.add(grid);
+  const grid = new THREE.GridHelper(2.4, 48, 0x45454c, 0x252529); grid.material.transparent = true; grid.material.opacity = .55; sc.add(grid);
   const ring = new THREE.Mesh(new THREE.RingGeometry(.5, .504, 128), new THREE.MeshBasicMaterial({ color: 0x6be1ed, transparent: true, opacity: .35, side: THREE.DoubleSide }));
   ring.rotation.x = -Math.PI / 2; ring.position.y = .0005; sc.add(ring);
   const mats = {};
@@ -1797,7 +1797,7 @@ function setStep(i) {
   const parts = [...new Set(s.add)].map((pn) => MINI.data.parts.find((p) => p.pn === pn)).filter(Boolean);
   const list = s.preview ? MINI.data.parts.filter(PRINTED) : parts;
   const time = s.time === 'print' ? `≈ ${fmt(printHours(), 0)} h of printing` : s.time;
-  $('proto-step').innerHTML = `<span class="eyebrow">STEP ${MINI.step}${time ? ' · ' + esc(time.toUpperCase()) : ''}</span><h3>${esc(s.t)}</h3><p>${esc(s.what)}</p>
+  $('proto-step').innerHTML = `<span class="eyebrow">Step ${MINI.step}${time ? ' · ' + esc(time) : ''}</span><h3>${esc(s.t)}</h3><p>${esc(s.what)}</p>
     <ol>${s.doIt.map((d) => `<li>${esc(d)}</li>`).join('')}</ol>${s.check ? `<p class="proto-check"><b>Check before moving on.</b> ${esc(s.check)}</p>` : ''}
     ${list.length ? `<div class="proto-parts">${list.map((p) => `<span><b>${esc(p.pn)}</b> ${esc(p.name)} × ${p.qty}</span>`).join('')}</div>` : ''}`;
   applyStep();
@@ -1823,7 +1823,7 @@ function tickProto(dt) {
 }
 function renderProtoInputs() {
   const C = MINI.cfg;
-  $('proto-inputs').innerHTML = PROTO_INPUTS.map(([g, list]) => `<h4>${g.toUpperCase()}</h4>` + list.map(([k, l, u, a, b, s]) => u === 'sel'
+  $('proto-inputs').innerHTML = PROTO_INPUTS.map(([g, list]) => `<h4>${g}</h4>` + list.map(([k, l, u, a, b, s]) => u === 'sel'
     ? `<label class="fin" for="pin-${k}">${l}<select id="pin-${k}" data-k="${k}">${a.map((o, i) => `<option value="${o.v ?? i}" ${(o.v ?? i) === C[k] ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select></label>`
     : `<label class="fin" for="pin-${k}">${l}<output id="pout-${k}"></output><input id="pin-${k}" type="range" min="${a}" max="${b}" step="${s}" value="${C[k]}" data-k="${k}"></label>`).join('')).join('') +
     `<button class="tl-btn" id="pin-reset">Reset to the CADed build</button>`;
@@ -1862,14 +1862,14 @@ function renderProto() {
   const printH = printHours();
   const st = (v, a, b) => (v >= a ? 'ok' : v >= b ? 'mid' : 'bad');
   $('proto-kpis').innerHTML = [
-    ['PHYSICS CHECKS', `${checks.length - nBad - nMid} / ${checks.length} pass`, `${nMid} marginal · ${nBad} failing`, nBad ? 'bad' : nMid ? 'mid' : 'ok'],
-    ['ALL-UP MASS', `${fmt(M.m, 2)} kg`, `CAD roll-up + ${fmt(c.misc * 1000, 0)} g wiring`, ''],
-    ['THRUST / WEIGHT', `${fmt(M.twr, 2)} : 1`, `${fmt(4 * M.full.Tmax / 9.81, 1)} kg thrust`, st(M.twr, 2, 1.6)],
-    ['HOVER TIME', `${fmt(M.hoverMin, 1)} min`, `${fmt(M.hv.I, 0)} A at ${fmt(M.hv.V, 1)} V`, st(M.hoverMin, 3, 2)],
-    ['HOVER POWER', `${fmt(M.hv.I * M.hv.V, 0)} W`, `${fmt(M.m * 1000 / (M.hv.I * M.hv.V), 2)} g/W`, ''],
-    ['BUILD COST', `$${fmt(build, 0)}`, `+ $${fmt(tools, 0)} radio & charger if needed`, ''],
-    ['PRINT TIME', `${fmt(printH, 0)} h`, 'one 0.4 mm FDM printer', ''],
-    ['DISK LOADING', `${fmt(M.dl, 0)} Pa`, `full-size car: ${fmt(flightModel(FLIGHT).dl, 0)} Pa`, ''],
+    ['Physics checks', `${checks.length - nBad - nMid} / ${checks.length} pass`, `${nMid} marginal · ${nBad} failing`, nBad ? 'bad' : nMid ? 'mid' : 'ok'],
+    ['All-up mass', `${fmt(M.m, 2)} kg`, `CAD roll-up + ${fmt(c.misc * 1000, 0)} g wiring`, ''],
+    ['Thrust / Weight', `${fmt(M.twr, 2)} : 1`, `${fmt(4 * M.full.Tmax / 9.81, 1)} kg thrust`, st(M.twr, 2, 1.6)],
+    ['Hover time', `${fmt(M.hoverMin, 1)} min`, `${fmt(M.hv.I, 0)} A at ${fmt(M.hv.V, 1)} V`, st(M.hoverMin, 3, 2)],
+    ['Hover power', `${fmt(M.hv.I * M.hv.V, 0)} W`, `${fmt(M.m * 1000 / (M.hv.I * M.hv.V), 2)} g/W`, ''],
+    ['Build cost', `$${fmt(build, 0)}`, `+ $${fmt(tools, 0)} radio & charger if needed`, ''],
+    ['Print time', `${fmt(printH, 0)} h`, 'one 0.4 mm FDM printer', ''],
+    ['Disk loading', `${fmt(M.dl, 0)} Pa`, `full-size car: ${fmt(flightModel(FLIGHT).dl, 0)} Pa`, ''],
   ].map(([k, v, s, cl]) => `<div class="kpi ${cl}"><small>${k}</small><b>${v}</b><span>${s}</span></div>`).join('') +
     `<div class="checks"><table class="checks-table"><thead><tr><th>Check</th><th>Value</th><th>Limit</th><th>Status</th><th>Why it matters</th></tr></thead><tbody>${checks.map(([n, v, l, s, w]) =>
       `<tr class="${s}"><td>${esc(n)}</td><td class="num">${esc(v)}</td><td>${esc(l)}</td><td><span class="pill ${s}">${s === 'ok' ? '● Pass' : s === 'mid' ? '▲ Marginal' : '■ Fail'}</span></td><td>${esc(w)}</td></tr>`).join('')}</tbody></table></div>`;
@@ -1888,7 +1888,7 @@ function renderProto() {
     <article class="chart-card"><span class="ref">prices are typical 2026 hobby-shop figures in USD · your configuration</span><h4>Parts list and cost</h4>
       <div class="bom-summary"><span>Build <b>$${fmt(build, 0)}</b></span><span>Printed <b>$${fmt(groupSum('Printed'), 0)}</b></span><span>Purchased <b>$${fmt(groupSum('Purchased'), 0)}</b></span>${M.custom ? `<span>Fan motors <b>$${fmt(groupSum('Fan motors (JDM-M40)'), 0)}</b></span>` : ''}<span>Hardware <b>$${fmt(groupSum('Hardware'), 0)}</b></span><span>Radio, charger, bag <b>$${fmt(tools, 0)}</b></span></div>
       <div class="proto-table"><table class="bom-table"><thead><tr><th>Part</th><th>Item</th><th>Qty</th><th>Unit</th><th>Total</th></tr></thead><tbody>
-        ${['Purchased', 'Fan motors (JDM-M40)', 'Printed', 'Hardware', 'If you don’t own them'].map((g) => `<tr class="grp"><td colspan="5">${esc(g.toUpperCase())}</td></tr>${table(grp(g))}`).join('')}</tbody></table></div></article>
+        ${['Purchased', 'Fan motors (JDM-M40)', 'Printed', 'Hardware', 'If you don’t own them'].map((g) => `<tr class="grp"><td colspan="5">${esc(g)}</td></tr>${table(grp(g))}`).join('')}</tbody></table></div></article>
     <article class="chart-card"><span class="ref">battery packs in parallel · one PDB · four ESCs · servo BEC · ArduPilot flight controller</span><h4>Wiring diagram</h4>${wiringSvg(c, M)}
       <p>Motor outputs follow ArduPilot Quad X order: 1 front-right, 2 rear-left, 3 front-left, 4 rear-right. Servos take outputs 5–8 but their power comes from the BEC, because four servos holding against thrust can draw more than a flight controller’s 5 V rail can give. Leave a loop in each motor lead where it crosses the hinge.</p></article>
     ${motorSection(c, M)}

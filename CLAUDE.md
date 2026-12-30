@@ -8,7 +8,7 @@ This repo holds three concepts that share one CAD library. Match the request to 
 | Miniature prototype | 1:11.5 flying model and its fan motor, tab 08 | `advanced/advanced.js` (search "mini") | `build_mini.py`, `motor_design.py` | `advanced/data/mini/`, `cad/mini/` |
 | Tideline satellite | SAR satellite and the tabletop rail SAR | `satellite/` | `build_sat.py`, `build_railsar.py` | `satellite/data/`, `cad/sat/`, `cad/sat-proto/` |
 
-Shared by all: `cad/source/jdcad.py`, and at the root `base.css`, `style.css`, `revision.css`, `design.css`. The satellite page also loads `advanced/advanced.css`. `cad/a1-baseline/` and the A1-road files in `cad/` are the unchanged Rev 07 package.
+Shared by all: `cad/source/jdcad.py`, and at the root `base.css` (colours and controls) and `style.css` (the workbench layout); `advanced/advanced.css` styles the blueprint, physics and prototype tabs of both pages. `cad/a1-baseline/` and the A1-road files in `cad/` are the unchanged Rev 07 package.
 
 ## Keeping reads small
 

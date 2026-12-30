@@ -3,10 +3,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { PHYS_INPUTS, physDefaults, satModel, physChecks, renderPhysics } from './sat-physics.js';
-import { initPorts, renderPorts } from './sat-ports.js';
-import { initProtoTab } from './sat-proto.js';
-import { $, clamp, smooth, ramp, rad, fmt, esc } from './sat-util.js';
+import { PHYS_INPUTS, physDefaults, satModel, physChecks, renderPhysics } from './sat-physics.js?v=9';
+import { initPorts, renderPorts } from './sat-ports.js?v=9';
+import { initProtoTab } from './sat-proto.js?v=9';
+import { $, clamp, smooth, ramp, rad, fmt, esc } from './sat-util.js?v=9';
 
 const REPO = 'https://github.com/ASCoding11/Joukowsky-Dynamics/blob/main/';
 const BASE = new URL('./', import.meta.url);
@@ -32,7 +32,7 @@ function boot() {
   if (!bootPromise) {
     bootPromise = Promise.all([fetchJSON('data/parts.json'), fetchBin('data/meshes.bin')])
       .then(([d, b]) => { SAT.data = d; SAT.buf = b; buildEngine(); initBlueprint(); initPhysics(); initMission(); })
-      .catch((e) => { for (const id of ['seq-loading', 'adv-loading']) { const el = $(id); if (el) el.textContent = 'CAD DATA FAILED TO LOAD: ' + e.message; } throw e; });
+      .catch((e) => { for (const id of ['seq-loading', 'adv-loading']) { const el = $(id); if (el) el.textContent = 'CAD data failed to load: ' + e.message; } throw e; });
   }
   return bootPromise;
 }
@@ -41,7 +41,7 @@ function bootProto() {
   if (!protoPromise) {
     protoPromise = Promise.all([fetchJSON('data/proto/parts.json'), fetchBin('data/proto/meshes.bin')])
       .then(([d, b]) => { PROTO.data = d; PROTO.buf = b; initProtoTab(api); $('pr-loading')?.remove(); })
-      .catch((e) => { const el = $('pr-loading'); if (el) el.textContent = 'PROTOTYPE CAD FAILED TO LOAD: ' + e.message; throw e; });
+      .catch((e) => { const el = $('pr-loading'); if (el) el.textContent = 'Prototype CAD failed to load: ' + e.message; throw e; });
   }
   return protoPromise;
 }
@@ -52,7 +52,7 @@ const views = {};
 function buildEngine() {
   renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.setClearColor(0x06121a, 1);
+  renderer.setClearColor(0x0f0f11, 1);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.localClippingEnabled = true;
   const pm = new THREE.PMREMGenerator(renderer);
@@ -61,7 +61,7 @@ function buildEngine() {
   new ResizeObserver(() => resize()).observe(document.body);
 }
 function lightScene(scene, sunDir = [-.4, .8, -.9]) {
-  scene.add(new THREE.HemisphereLight(0xcfe9ff, 0x0b1a22, 0.65));
+  scene.add(new THREE.HemisphereLight(0xcfe9ff, 0x141417, 0.65));
   const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.position.set(...sunDir); scene.add(sun);
 }
 function makeView(name, containerId, camPos, target, scene, near = 0.05, far = 400) {
@@ -453,14 +453,14 @@ function setSeqTime(t) {
   const P = api.model(), soc = 100 - (st.beam ? (seq.t - 42) * .9 : seq.t > 52 ? 9 : 0) + (seq.t > 56 ? (seq.t - 56) * .4 : 0);
   const solarW = seq.t < 18 ? 0 : P.solarSunW * (st.sol1 * .34 + st.sol2 * .33 + .33) * (seq.t > 38 ? Math.cos(rad(Math.abs(st.roll))) : 1);
   $('seq-telemetry').innerHTML = [
-    ['ALTITUDE', `${fmt(P.F.h, 0)} km`], ['ATTITUDE', seq.t < 12 ? 'STOWED' : seq.t < 17 ? 'DETUMBLE' : seq.t < 38.5 ? 'SUN-POINTING' : seq.t < 55 ? `ROLL ${fmt(Math.abs(st.roll), 0)}°` : 'DOWNLINK'],
-    ['SOLAR', `${fmt(solarW, 0)} W`], ['BATTERY', `${fmt(soc, 0)} %`, soc < 92],
-    ['SAR ARRAY', st.wing3 >= 1 ? 'DEPLOYED' : st.wing2 > 0 ? `${fmt((st.wing2 + st.wing3) * 50, 0)} %` : 'STOWED'], ['RADAR', st.beam ? `TX ${fmt(P.strip.prf, 0)} Hz` : 'IDLE', st.beam],
-    ['RECORDED', `${fmt(st.beam ? (seq.t - 42) * P.strip.rateGbps : seq.t > 52 ? 10 * P.strip.rateGbps : 0, 1)} Gbit`], ['SHIPS FOUND', `${seq.t >= 42 ? det : 0}`, det > 0 && seq.t >= 42],
+    ['Altitude', `${fmt(P.F.h, 0)} km`], ['Attitude', seq.t < 12 ? 'Stowed' : seq.t < 17 ? 'Detumble' : seq.t < 38.5 ? 'Sun-pointing' : seq.t < 55 ? `Roll ${fmt(Math.abs(st.roll), 0)}°` : 'Downlink'],
+    ['Solar', `${fmt(solarW, 0)} W`], ['Battery', `${fmt(soc, 0)} %`, soc < 92],
+    ['SAR array', st.wing3 >= 1 ? 'Deployed' : st.wing2 > 0 ? `${fmt((st.wing2 + st.wing3) * 50, 0)} %` : 'Stowed'], ['Radar', st.beam ? `TX ${fmt(P.strip.prf, 0)} Hz` : 'Idle', st.beam],
+    ['Recorded', `${fmt(st.beam ? (seq.t - 42) * P.strip.rateGbps : seq.t > 52 ? 10 * P.strip.rateGbps : 0, 1)} Gbit`], ['Ships found', `${seq.t >= 42 ? det : 0}`, det > 0 && seq.t >= 42],
   ].map(([k, v, hot]) => `<div><small>${k}</small><b class="${hot ? 'hot' : ''}">${v}</b></div>`).join('');
   const al = $('seq-alert');
   al.hidden = seq.t < 52;
-  if (!al.hidden) al.innerHTML = `<span class="eyebrow">SHIP LIST · VIA L-BAND RELAY</span><b>${det} vessels detected</b><span>${Math.round(det * .14)} without AIS (dark) · anchorage queue ${Math.round(det * .3)} · channel clear</span><small>${seq.t < 56 ? 'sent ' + fmt((seq.t - 52) * 60, 0) + ' s after imaging' : 'image downlinking over X-band'}</small>`;
+  if (!al.hidden) al.innerHTML = `<span class="eyebrow">Ship list · Via l-band relay</span><b>${det} vessels detected</b><span>${Math.round(det * .14)} without AIS (dark) · anchorage queue ${Math.round(det * .3)} · channel clear</span><small>${seq.t < 56 ? 'sent ' + fmt((seq.t - 52) * 60, 0) + ' s after imaging' : 'image downlinking over X-band'}</small>`;
 }
 function raySphere(o, d, c, R) {
   const oc = o.clone().sub(c), b = oc.dot(d), cc = oc.lengthSq() - R * R, h = b * b - cc;
@@ -476,9 +476,9 @@ function initBlueprint() {
   const scene = new THREE.Scene(); lightScene(scene);
   const v = makeView('blueprint', 'adv-viewport', [5.2, 2.6, 5.6], [0, -.1, 0], scene, 0.02, 200);
   $('adv-loading').hidden = true;
-  const grid = new THREE.GridHelper(8, 32, 0x2f7f8d, 0x14353f); grid.material.transparent = true; grid.material.opacity = .4; grid.position.y = -1.3; scene.add(grid);
+  const grid = new THREE.GridHelper(8, 32, 0x45454c, 0x252529); grid.material.transparent = true; grid.material.opacity = .4; grid.position.y = -1.3; scene.add(grid);
   const M = buildAssembly(SAT.data, SAT.buf); scene.add(M.root); BP = { M };
-  $('adv-count').textContent = `${SAT.data.parts.length} PARTS · ${SAT.data.instances.length.toLocaleString()} PLACED`;
+  $('adv-count').textContent = `${SAT.data.parts.length} parts · ${SAT.data.instances.length.toLocaleString()} placed`;
   buildTree();
   $('adv-search').addEventListener('input', () => { buildTree(); if (adv.view === 'bom') renderBom(); });
   $('adv-filter').addEventListener('change', () => { buildTree(); if (adv.view === 'bom') renderBom(); });
@@ -575,21 +575,21 @@ function refreshIsolation() {
 function renderSheet(pi) {
   const D = SAT.data, p = D.parts[pi], m = D.materials[p.material];
   const crit = p.criticality ? `<span class="chip crit">${esc(p.criticality.toUpperCase())}</span>` : '';
-  const spec = Object.entries(p.spec || {}).map(([k, v]) => `<dt>${esc(k.replace(/_/g, ' ').toUpperCase())}</dt><dd>${esc(v)}</dd>`).join('');
+  const spec = Object.entries(p.spec || {}).map(([k, v]) => `<dt>${esc(k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()))}</dt><dd>${esc(v)}</dd>`).join('');
   const where = [...new Set(D.instances.filter((s) => s[0] === pi).map((s) => D.nodes[s[1]].name))].slice(0, 6);
   $('adv-sheet').innerHTML = `
     <div><span class="sheet-pn">${p.pn}</span><h3>${esc(p.name)}</h3>
-      <div class="chips"><span class="chip">${esc(p.system)}</span><span class="chip">${esc(p.assy)}</span><span class="chip ${p.supplier === 'buy' ? 'buy' : ''}">${p.supplier === 'buy' ? 'BUY' : 'MAKE'}</span>${crit}</div></div>
+      <div class="chips"><span class="chip">${esc(p.system)}</span><span class="chip">${esc(p.assy)}</span><span class="chip ${p.supplier === 'buy' ? 'buy' : ''}">${p.supplier === 'buy' ? 'Buy' : 'Make'}</span>${crit}</div></div>
     <div class="drawing">${drawing(pi)}</div>
     <p>${esc(p.fn || p.desc || '')}</p>
     <dl class="kv">
-      <dt>QUANTITY</dt><dd>${p.qty} per spacecraft</dd>
-      <dt>MATERIAL</dt><dd>${esc(m.name)}</dd>
-      <dt>PROCESS</dt><dd>${esc(p.process || '—')}</dd>
-      <dt>ENVELOPE</dt><dd>${p.dims_mm.map((d) => fmt(d, 1)).join(' × ')} mm</dd>
-      <dt>UNIT MASS</dt><dd>${fmt(p.mass_kg, p.mass_kg < 1 ? 3 : 2)} kg · total ${fmt(p.mass_kg * p.qty, 2)} kg</dd>
-      <dt>CAD BASIS</dt><dd>${esc(p.basis)} · ${p.faces} B-rep faces</dd>
-      <dt>LOCATION</dt><dd>${where.map(esc).join(', ')}</dd>
+      <dt>Quantity</dt><dd>${p.qty} per spacecraft</dd>
+      <dt>Material</dt><dd>${esc(m.name)}</dd>
+      <dt>Process</dt><dd>${esc(p.process || '—')}</dd>
+      <dt>Envelope</dt><dd>${p.dims_mm.map((d) => fmt(d, 1)).join(' × ')} mm</dd>
+      <dt>Unit mass</dt><dd>${fmt(p.mass_kg, p.mass_kg < 1 ? 3 : 2)} kg · total ${fmt(p.mass_kg * p.qty, 2)} kg</dd>
+      <dt>CAD basis</dt><dd>${esc(p.basis)} · ${p.faces} B-rep faces</dd>
+      <dt>Location</dt><dd>${where.map(esc).join(', ')}</dd>
       ${spec}
     </dl>
     <div class="sheet-actions">
@@ -604,7 +604,7 @@ function renderSheet(pi) {
 function drawing(pi) {
   const G = geometries(SAT.data)[pi], pos = G.edges.attributes.position.array, bb = G.geo.boundingBox, sz = bb.getSize(new THREE.Vector3());
   const W = 320, Hh = 230, pad = 16;
-  const views3 = [['FRONT', 0, 1, sz.x, sz.y], ['TOP', 0, 2, sz.x, sz.z], ['SIDE', 2, 1, sz.z, sz.y]];
+  const views3 = [['Front', 0, 1, sz.x, sz.y], ['Top', 0, 2, sz.x, sz.z], ['Side', 2, 1, sz.z, sz.y]];
   const cells = [[pad, pad, 190, 110], [pad, 134, 190, 80], [222, pad, 84, 110]];
   const nseg = pos.length / 6, stride = Math.max(1, Math.ceil(nseg / 5000));
   let out = `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Orthographic drawing"><rect x="0.5" y="0.5" width="${W - 1}" height="${Hh - 1}" fill="none" stroke="#6be1ed30"/>`;
@@ -628,7 +628,7 @@ function setAdvView(vw) {
 }
 function renderBom() {
   const D = SAT.data, q = $('adv-search').value.trim().toLowerCase(), f = $('adv-filter').value;
-  const cols = [['pn', 'PART NO.'], ['name', 'NAME'], ['system', 'SYSTEM'], ['qty', 'QTY'], ['mat', 'MATERIAL'], ['supplier', 'MAKE / BUY'], ['mass_kg', 'UNIT kg'], ['tot', 'TOTAL kg']];
+  const cols = [['pn', 'Part no.'], ['name', 'Name'], ['system', 'System'], ['qty', 'Qty'], ['mat', 'Material'], ['supplier', 'Make / Buy'], ['mass_kg', 'Unit kg'], ['tot', 'Total kg']];
   let rows = D.parts.map((p, i) => ({ i, p, pn: p.pn, name: p.name, system: p.system, qty: p.qty, mat: D.materials[p.material].name, supplier: p.supplier, mass_kg: p.mass_kg, tot: p.mass_kg * p.qty })).filter((r) => partMatches(r.p, q, f));
   const [k, dir] = adv.sort;
   rows.sort((a, b) => (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * dir);
@@ -643,7 +643,7 @@ function renderMass() {
   const P = api.model(), MP = P.mp, ST = P.mpStowed;
   const bys = Object.entries(MP.bySys).sort((a, b) => b[1] - a[1]), max = bys[0][1];
   $('adv-mass').innerHTML = `<div class="mass-grid"><div>
-      <span class="eyebrow">MASS ROLL-UP FROM ${SAT.data.parts.length} CAD PARTS + PROPELLANT</span><h3 style="font-weight:500;margin:6px 0 12px">Dry ${fmt(MP.m - P.F.kr, 1)} kg · wet ${fmt(MP.m, 1)} kg with ${fmt(P.F.kr, 1)} kg of krypton</h3>
+      <span class="eyebrow">Mass roll-up from ${SAT.data.parts.length} CAD parts + PROPELLANT</span><h3 style="font-weight:500;margin:6px 0 12px">Dry ${fmt(MP.m - P.F.kr, 1)} kg · wet ${fmt(MP.m, 1)} kg with ${fmt(P.F.kr, 1)} kg of krypton</h3>
       <div class="mass-bars">${bys.map(([s, m]) => `<div class="mass-row"><span>${esc(s)}</span><span class="bar"><i style="width:${(m / max * 100).toFixed(1)}%"></i></span><b>${fmt(m, 1)} kg</b></div>`).join('')}</div></div>
     <div class="flight-notes" style="grid-template-columns:1fr">
       <div><h4>Centre of gravity</h4><p>Deployed: x ${fmt(MP.cg.x * 1000, 0)} mm, y ${fmt(MP.cg.y * 1000, 0)} mm, z ${fmt(MP.cg.z * 1000, 0)} mm from the bus centre.<br>Stowed: ${fmt((0.4 - ST.cg.y) * 1000, 0)} mm below the separation plane, ${fmt(Math.hypot(ST.cg.x, ST.cg.z) * 1000, 0)} mm off its axis.</p></div>
@@ -656,7 +656,7 @@ function renderMass() {
 let F, modelCache = null, modelKey = '';
 function initPhysics() {
   F = physDefaults(SAT.data.meta);
-  $('phys-inputs').innerHTML = PHYS_INPUTS.map(([g, list]) => `<h4>${g.toUpperCase()}</h4>` + list.map(([k, l, u, a, b, s]) => u === 'sel'
+  $('phys-inputs').innerHTML = PHYS_INPUTS.map(([g, list]) => `<h4>${g}</h4>` + list.map(([k, l, u, a, b, s]) => u === 'sel'
     ? `<label class="fin" for="fin-${k}">${l}<select id="fin-${k}" data-k="${k}">${a.map((o) => `<option value="${o.v}" ${o.v === F[k] ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select></label>`
     : `<label class="fin" for="fin-${k}">${l}<output id="fout-${k}"></output><input id="fin-${k}" type="range" min="${a}" max="${b}" step="${s}" value="${F[k]}" data-k="${k}"></label>`).join('')).join('') +
     `<button class="tl-btn" id="fin-reset">Reset to the CADed design</button>`;

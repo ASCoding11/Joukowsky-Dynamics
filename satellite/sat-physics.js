@@ -1,6 +1,6 @@
 // Tideline SAR & mission physics: orbit, radar equation, ambiguities, ship detection, revisit, data, link, power,
 // thermal, attitude agility, drag, propellant and de-orbit. Everything is recomputed from the inputs and the CAD.
-import { $, clamp, rad, deg, db, undb, fmt, esc, lineChart, wireTips, checksTable } from './sat-util.js';
+import { $, clamp, rad, deg, db, undb, fmt, esc, lineChart, wireTips, checksTable } from './sat-util.js?v=9';
 
 const C = 299792458, KB = 1.380649e-23, T0 = 290, RE = 6371e3, REQ = 6378137, MU = 3.986004418e14, J2 = 1.08263e-3, G0 = 9.80665, SIGMA_SB = 5.670374e-8;
 
@@ -214,16 +214,16 @@ export function renderPhysics(api) {
   const nBad = checks.filter((c) => c[3] === 'bad').length, nMid = checks.filter((c) => c[3] === 'mid').length;
   const st = (ok, mid) => (ok ? 'ok' : mid ? 'mid' : 'bad');
   $('phys-kpis').innerHTML = [
-    ['PHYSICS CHECKS', `${checks.length - nBad - nMid} / ${checks.length} pass`, `${nMid} marginal · ${nBad} failing`, nBad ? 'bad' : nMid ? 'mid' : 'ok'],
-    ['SPOTLIGHT', `${fmt(P.spot.drg, 2)} × ${fmt(P.spot.dAz, 2)} m`, `5 × 5 km scene · NESZ ${fmt(P.spot.neszDb, 1)} dB`, ''],
-    ['STRIPMAP', `${fmt(P.strip.drg, 1)} × ${fmt(P.strip.dAz, 1)} m`, `${fmt(P.strip.swath / 1000, 0)} km swath · NESZ ${fmt(P.strip.neszDb, 1)} dB`, ''],
-    ['SCANSAR', `${fmt(P.scan.drg, 0)} × ${fmt(P.scan.dAz, 0)} m`, `${fmt(P.scan.swath / 1000, 0)} km swath`, ''],
-    ['SMALLEST SHIP', `${fmt(P.strip.lminNow, 1)} m`, `stripmap at ${F.wind} m/s wind`, st(P.strip.lminNow <= 12, P.strip.lminNow <= 18)],
-    ['REVISIT AT 30°', `${fmt(P.revisitH(30), 1)} h`, `${F.nSat} satellite${F.nSat > 1 ? 's' : ''}`, st(P.revisitH(30) <= 24, P.revisitH(30) <= 48)],
-    ['ORBIT', `${fmt(F.h, 0)} km · ${fmt(P.inc, 2)}°`, `${fmt(P.T / 60, 1)} min period · ${fmt(P.v / 1000, 2)} km/s`, ''],
-    ['RADAR POWER', `${fmt(P.Ppk / 1000, 2)} kW peak`, `${fmt(P.Pavg, 0)} W average RF · gain ${fmt(P.Gdb, 1)} dBi`, ''],
-    ['DATA / ORBIT', `${fmt(P.dataGb, 0)} Gbit`, `${fmt(P.dlGb, 0)} Gbit downlink capacity`, st(P.dataGb <= .8 * P.dlGb, P.dataGb <= P.dlGb)],
-    ['WET MASS', `${fmt(P.mp.m, 1)} kg`, `propellant need ${fmt(P.mProp, 2)} kg`, st(P.mp.m <= 200, P.mp.m <= 230)],
+    ['Physics checks', `${checks.length - nBad - nMid} / ${checks.length} pass`, `${nMid} marginal · ${nBad} failing`, nBad ? 'bad' : nMid ? 'mid' : 'ok'],
+    ['Spotlight', `${fmt(P.spot.drg, 2)} × ${fmt(P.spot.dAz, 2)} m`, `5 × 5 km scene · NESZ ${fmt(P.spot.neszDb, 1)} dB`, ''],
+    ['Stripmap', `${fmt(P.strip.drg, 1)} × ${fmt(P.strip.dAz, 1)} m`, `${fmt(P.strip.swath / 1000, 0)} km swath · NESZ ${fmt(P.strip.neszDb, 1)} dB`, ''],
+    ['ScanSAR', `${fmt(P.scan.drg, 0)} × ${fmt(P.scan.dAz, 0)} m`, `${fmt(P.scan.swath / 1000, 0)} km swath`, ''],
+    ['Smallest ship', `${fmt(P.strip.lminNow, 1)} m`, `stripmap at ${F.wind} m/s wind`, st(P.strip.lminNow <= 12, P.strip.lminNow <= 18)],
+    ['Revisit at 30°', `${fmt(P.revisitH(30), 1)} h`, `${F.nSat} satellite${F.nSat > 1 ? 's' : ''}`, st(P.revisitH(30) <= 24, P.revisitH(30) <= 48)],
+    ['Orbit', `${fmt(F.h, 0)} km · ${fmt(P.inc, 2)}°`, `${fmt(P.T / 60, 1)} min period · ${fmt(P.v / 1000, 2)} km/s`, ''],
+    ['Radar power', `${fmt(P.Ppk / 1000, 2)} kW peak`, `${fmt(P.Pavg, 0)} W average RF · gain ${fmt(P.Gdb, 1)} dBi`, ''],
+    ['Data / Orbit', `${fmt(P.dataGb, 0)} Gbit`, `${fmt(P.dlGb, 0)} Gbit downlink capacity`, st(P.dataGb <= .8 * P.dlGb, P.dataGb <= P.dlGb)],
+    ['Wet mass', `${fmt(P.mp.m, 1)} kg`, `propellant need ${fmt(P.mProp, 2)} kg`, st(P.mp.m <= 200, P.mp.m <= 230)],
   ].map(([k, v, s, c]) => `<div class="kpi ${c}"><small>${k}</small><b>${v}</b><span>${s}</span></div>`).join('') + checksTable(checks);
   // charts
   const ths = []; for (let t = 15; t <= 50.001; t += 1) ths.push(t);

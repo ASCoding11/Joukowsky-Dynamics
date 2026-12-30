@@ -2,8 +2,8 @@
 // berth occupancy, anchorage queue, dark vessels and channel-blockage detection. The scene uses the resolution, noise
 // floor and sea clutter of the chosen mode from the physics model. Each display pixel holds one resolution cell's
 // clutter (decimated, not averaged), so ship-to-clutter ratios match what the sensor actually sees.
-import { $, clamp, rad, db, undb, fmt, esc, checksTable } from './sat-util.js';
-import { sigma0, shipRCS } from './sat-physics.js';
+import { $, clamp, rad, db, undb, fmt, esc, checksTable } from './sat-util.js?v=9';
+import { sigma0, shipRCS } from './sat-physics.js?v=9';
 
 const NPX = 720;
 const VIEW = { spot: 2600, strip: 9000, scan: 30000 };       // metres shown across the canvas
@@ -156,12 +156,12 @@ export function renderPorts(api) {
   // KPIs and alerts
   const waitH = queue / throughput * 24;
   $('pt-kpis').innerHTML = [
-    ['SHIPS DETECTED', `${objs.length}`, `${inView.length} in view · ${fmt(pd * 100, 0)} % of ships ≥ ${fmt(M.lmin(wind), 0)} m found`, pd >= .9 ? 'ok' : pd >= .7 ? 'mid' : 'bad'],
-    ['FALSE ALARMS', `${fa}`, `CFAR at ${F.thr} dB over the sea`, fa <= 2 ? 'ok' : fa <= 6 ? 'mid' : 'bad'],
-    ['DARK VESSELS', `${dark}`, 'real contacts with no AIS report', dark ? 'mid' : ''],
-    ['BERTH OCCUPANCY', berthVisible ? `${berthUsed} / ${berthVisible}` : '—', berthVisible ? `${fmt(berthUsed / berthVisible * 100, 0)} %` : 'berths outside this view', berthVisible && berthUsed / berthVisible > .95 ? 'mid' : ''],
-    ['ANCHORAGE QUEUE', anchVisible ? `${queue} ships` : '—', anchVisible ? `≈ ${fmt(waitH, 0)} h wait at ${fmt(throughput, 1)} ships/day` : 'switch to stripmap or ScanSAR to see it', anchVisible && queue > 12 ? 'bad' : anchVisible && queue > 7 ? 'mid' : ''],
-    ['CHANNEL', blocker ? 'BLOCKED' : chan.length ? `${chan.length} transiting` : 'clear', blocker ? `${fmt(blocker.lenEst, 0)} m vessel across the fairway` : 'entrance and approach', blocker ? 'bad' : 'ok'],
+    ['Ships detected', `${objs.length}`, `${inView.length} in view · ${fmt(pd * 100, 0)} % of ships ≥ ${fmt(M.lmin(wind), 0)} m found`, pd >= .9 ? 'ok' : pd >= .7 ? 'mid' : 'bad'],
+    ['False alarms', `${fa}`, `CFAR at ${F.thr} dB over the sea`, fa <= 2 ? 'ok' : fa <= 6 ? 'mid' : 'bad'],
+    ['Dark vessels', `${dark}`, 'real contacts with no AIS report', dark ? 'mid' : ''],
+    ['Berth occupancy', berthVisible ? `${berthUsed} / ${berthVisible}` : '—', berthVisible ? `${fmt(berthUsed / berthVisible * 100, 0)} %` : 'berths outside this view', berthVisible && berthUsed / berthVisible > .95 ? 'mid' : ''],
+    ['Anchorage queue', anchVisible ? `${queue} ships` : '—', anchVisible ? `≈ ${fmt(waitH, 0)} h wait at ${fmt(throughput, 1)} ships/day` : 'switch to stripmap or ScanSAR to see it', anchVisible && queue > 12 ? 'bad' : anchVisible && queue > 7 ? 'mid' : ''],
+    ['Channel', blocker ? 'Blocked' : chan.length ? `${chan.length} transiting` : 'clear', blocker ? `${fmt(blocker.lenEst, 0)} m vessel across the fairway` : 'entrance and approach', blocker ? 'bad' : 'ok'],
   ].map(([k, v, s, c]) => `<div class="kpi ${c}"><small>${k}</small><b>${v}</b><span>${s}</span></div>`).join('');
   const al = [];
   if (blocker) al.push(['bad', 'Channel blocked', `A ${fmt(blocker.lenEst, 0)} m vessel lies across the ${fmt(chanW, 0)} m approach channel, ${fmt(90 - Math.abs(((blocker.ang % 180) + 180) % 180 - 90), 0)}° off the fairway axis. ${anchVisible ? queue + ' ships are holding at anchor.' : 'Check the anchorage in stripmap.'}`]);
@@ -235,16 +235,16 @@ function draw(api) {
   // overlays: zones, detections
   const toPx = (x, y) => [(x - L.x0) / L.px, NPX - (y - L.y0) / L.px];
   ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(107,225,237,.55)'; ctx.font = '11px IBM Plex Mono, monospace'; ctx.fillStyle = 'rgba(107,225,237,.85)';
-  const A = PORT.anchorage, [ax, ay] = toPx(A.x0, A.y1), [bx, by] = toPx(A.x1, A.y0); ctx.strokeRect(ax, ay, bx - ax, by - ay); ctx.fillText('ANCHORAGE', ax + 6, ay + 14);
-  const Cn = PORT.channel, [cx0, cy0] = toPx(Cn.x0, Cn.y1), [cx1, cy1] = toPx(Cn.x1, Cn.y0); ctx.strokeRect(cx0, cy0, cx1 - cx0, cy1 - cy0); ctx.fillText('CHANNEL', cx1 + 4, (cy0 + cy1) / 2);
-  if (PT.mode === 'scan') { const [lx, ly] = toPx(-15000, PORT.laneY[1]), [mx, my] = toPx(15000, PORT.laneY[0]); ctx.strokeRect(lx, ly, mx - lx, my - ly); ctx.fillText('SHIPPING LANE', lx + 10, ly + 14); }
+  const A = PORT.anchorage, [ax, ay] = toPx(A.x0, A.y1), [bx, by] = toPx(A.x1, A.y0); ctx.strokeRect(ax, ay, bx - ax, by - ay); ctx.fillText('Anchorage', ax + 6, ay + 14);
+  const Cn = PORT.channel, [cx0, cy0] = toPx(Cn.x0, Cn.y1), [cx1, cy1] = toPx(Cn.x1, Cn.y0); ctx.strokeRect(cx0, cy0, cx1 - cx0, cy1 - cy0); ctx.fillText('Channel', cx1 + 4, (cy0 + cy1) / 2);
+  if (PT.mode === 'scan') { const [lx, ly] = toPx(-15000, PORT.laneY[1]), [mx, my] = toPx(15000, PORT.laneY[0]); ctx.strokeRect(lx, ly, mx - lx, my - ly); ctx.fillText('Shipping lane', lx + 10, ly + 14); }
   ctx.setLineDash([]);
   if (PT.det && PT.view === 'sar') for (const o of L.objs) {
     const r = Math.max(5, o.lenEst / L.px / 2 + 3);
     ctx.strokeStyle = !o.truth ? '#e0675a' : o.ais ? '#5fbf7a' : '#ffb35c'; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(o.i, o.j, r, 0, Math.PI * 2); ctx.stroke();
   }
-  if (L.blocker && PT.det) { ctx.strokeStyle = '#e0675a'; ctx.lineWidth = 2.5; ctx.strokeRect(L.blocker.i - 30, L.blocker.j - 30, 60, 60); ctx.fillStyle = '#e0675a'; ctx.fillText('BLOCKED', L.blocker.i + 34, L.blocker.j); }
+  if (L.blocker && PT.det) { ctx.strokeStyle = '#e0675a'; ctx.lineWidth = 2.5; ctx.strokeRect(L.blocker.i - 30, L.blocker.j - 30, 60, 60); ctx.fillStyle = '#e0675a'; ctx.fillText('Blocked', L.blocker.i + 34, L.blocker.j); }
   // scale bar
   const bar = L.S >= 20000 ? 5000 : L.S >= 8000 ? 2000 : 500, bpx = bar / L.px;
   ctx.fillStyle = 'rgba(6,18,26,.75)'; ctx.fillRect(10, NPX - 36, bpx + 90, 26); ctx.fillStyle = '#d6e8ed'; ctx.fillRect(18, NPX - 22, bpx, 3); ctx.fillText(`${bar >= 1000 ? bar / 1000 + ' km' : bar + ' m'}`, 24 + bpx, NPX - 17);

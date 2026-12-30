@@ -1,7 +1,7 @@
 // 05 · Ground prototype: a tabletop rail SAR (60 GHz FMCW on a 1 m belt-driven rail) that images a model harbour.
 // The scan is simulated in the browser with the same processing as satellite/prototype/rail_sar.py: FFT range
 // compression, then back-projection position by position, so the image sharpens as the synthetic aperture grows.
-import { $, clamp, rad, db, undb, fmt, esc, checksTable } from './sat-util.js';
+import { $, clamp, rad, db, undb, fmt, esc, checksTable } from './sat-util.js?v=9';
 
 const C = 299792458, KB = 1.380649e-23;
 const PR_INPUTS = [
@@ -65,7 +65,7 @@ export function initProtoTab(api) {
     PR.inited = true;
     const scene = new THREE.Scene(); api.lightScene(scene, [1, 2, -1]);
     V = api.makeView('proto', 'pr-viewport', [1.9, 1.5, -1.3], [0, .3, .8], scene, .02, 60);
-    const grid = new THREE.GridHelper(6, 60, 0x2f7f8d, 0x14353f); grid.material.transparent = true; grid.material.opacity = .45; scene.add(grid);
+    const grid = new THREE.GridHelper(6, 60, 0x45454c, 0x252529); grid.material.transparent = true; grid.material.opacity = .45; scene.add(grid);
     A = api.buildAssembly(api.PROTO.data, api.PROTO.buf); scene.add(A.root);
     beamMesh = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 32, 1, true), new THREE.MeshBasicMaterial({ color: 0x6be1ed, transparent: true, opacity: .07, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
     scene.add(beamMesh);
@@ -87,7 +87,7 @@ function pose() {
 }
 function renderInputs() {
   const c = PR.cfg;
-  $('pr-inputs').innerHTML = PR_INPUTS.map(([g, list]) => `<h4>${g.toUpperCase()}</h4>` + list.map(([k, l, u, a, b, s]) =>
+  $('pr-inputs').innerHTML = PR_INPUTS.map(([g, list]) => `<h4>${g}</h4>` + list.map(([k, l, u, a, b, s]) =>
     `<label class="fin" for="prin-${k}">${l}<output id="prout-${k}"></output><input id="prin-${k}" type="range" min="${a}" max="${b}" step="${s}" value="${c[k]}" data-k="${k}"></label>`).join('')).join('') +
     `<button class="tl-btn" id="prin-reset">Reset to the CADed rig</button>`;
   $('pr-inputs').querySelectorAll('input').forEach((i) => i.addEventListener('input', () => { c[i.dataset.k] = +i.value; render(); }));
@@ -158,10 +158,10 @@ function render() {
   const ch = checks(c, m), nb = ch.filter((x) => x[3] === 'bad').length, nm = ch.filter((x) => x[3] === 'mid').length;
   const cost = PRICES.reduce((a, [, q, u]) => a + q * u, 0);
   $('pr-kpis').innerHTML = [
-    ['RIG CHECKS', `${ch.length - nb - nm} / ${ch.length} pass`, `${nm} marginal · ${nb} failing`, nb ? 'bad' : nm ? 'mid' : 'ok'],
-    ['RESOLUTION', `${fmt(m.drRange * 100, 1)} cm × ${fmt(m.dxCross * 1000, 1)} mm`, 'range × cross-range at 2 m', ''],
-    ['SCAN', `${m.nPos} chirps`, `${fmt(m.scanS, 0)} s · ${fmt(m.dataMB, 1)} MB raw`, ''],
-    ['PARTS COST', `$${fmt(cost, 0)}`, 'plus a laptop for processing', ''],
+    ['Rig checks', `${ch.length - nb - nm} / ${ch.length} pass`, `${nm} marginal · ${nb} failing`, nb ? 'bad' : nm ? 'mid' : 'ok'],
+    ['Resolution', `${fmt(m.drRange * 100, 1)} cm × ${fmt(m.dxCross * 1000, 1)} mm`, 'range × cross-range at 2 m', ''],
+    ['Scan', `${m.nPos} chirps`, `${fmt(m.scanS, 0)} s · ${fmt(m.dataMB, 1)} MB raw`, ''],
+    ['Parts cost', `$${fmt(cost, 0)}`, 'plus a laptop for processing', ''],
   ].map(([k, v, s, cl]) => `<div class="kpi ${cl}"><small>${k}</small><b>${v}</b><span>${s}</span></div>`).join('') + checksTable(ch);
   $('pr-imgnote').innerHTML = `<p>Seen from above: the rail runs along the bottom edge. Each bright dot cluster is a foil-taped model ship; the three strongest spots are the 100 mm corner reflectors (about ${fmt(4 * Math.PI * .1 ** 4 / (3 * (C / 60e9) ** 2), 0)} m² each at 60 GHz). Press <b>Run a scan</b> to watch the image focus as the aperture grows, or change an input to see what breaks.</p>`;
   const REPO = 'https://github.com/ASCoding11/Joukowsky-Dynamics/';
